@@ -1,57 +1,29 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
+class TransferHistorySeeder extends Seeder
 {
-    public function up(): void
+    public function run(): void
     {
-        Schema::create('transfer_history', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('book_id')->constrained('books')->restrictOnDelete();
-            $table->foreignId('from_location')->constrained('branches')->restrictOnDelete();
-            $table->foreignId('to_location')->constrained('branches')->restrictOnDelete();
-            $table->timestamp('moved_at', 3)->useCurrent();
-        });
+        $books = DB::table('books')->whereNotNull('branch_id')->limit(5)->get();
+        $branches = DB::table('branches')->pluck('id');
 
-        DB::statement(
-            'ALTER TABLE transfer_history ADD CONSTRAINT chk_different_location CHECK (from_location <> to_location)'
-        );
+        if ($books->isEmpty() || $branches->count() < 2) {
+            $this->command?->warn('Add at least 1 book and 2 branches first.');
+            return;
+        }
 
-        DB::table('transfer_history')->insert([
-            ['book_id' => 2, 'from_location' => 2, 'to_location' => 1, 'moved_at' => '2026-12-01 13:07:15.835'],
-            ['book_id' => 3, 'from_location' => 2, 'to_location' => 1, 'moved_at' => '2026-12-01 13:07:15.835'],
-            ['book_id' => 3, 'from_location' => 1, 'to_location' => 3, 'moved_at' => '2026-12-01 13:07:15.835'],
-            ['book_id' => 5, 'from_location' => 2, 'to_location' => 3, 'moved_at' => '2026-12-01 13:07:15.835'],
-        ]);
-
-        // every change of books.branch_id gets logged automatically
-        DB::unprepared(<<<'SQL'
-            CREATE FUNCTION log_transfer() RETURNS trigger AS $$
-            BEGIN
-                INSERT INTO transfer_history (book_id, from_location, to_location)
-                VALUES (NEW.id, OLD.branch_id, NEW.branch_id);
-                RETURN NEW;
-            END;
-            $$ LANGUAGE plpgsql;
-        SQL);
-
-        DB::unprepared(<<<'SQL'
-            CREATE TRIGGER trg_log_transfer
-            AFTER UPDATE OF branch_id ON books
-            FOR EACH ROW
-            WHEN (OLD.branch_id IS DISTINCT FROM NEW.branch_id)
-            EXECUTE FUNCTION log_transfer();
-        SQL);
+        foreach ($books as $i => $book) {
+            DB::table('transfer_history')->insert([
+                'book_id' => $book->id,
+                'from_location' => $branches->first(fn ($id) => $id !== $book->branch_id),
+                'to_location' => $book->branch_id,
+                'moved_at' => now()->subDays($i + 1),
+            ]);
+        }
     }
-
-    public function down(): void
-    {
-        DB::unprepared('DROP TRIGGER IF EXISTS trg_log_transfer ON books');
-        DB::unprepared('DROP FUNCTION IF EXISTS log_transfer()');
-        Schema::dropIfExists('transfer_history');
-    }
-};
+}

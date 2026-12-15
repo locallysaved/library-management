@@ -1,9 +1,30 @@
-@import 'tailwindcss';
+@import url('https://fonts.bunny.net/css?family=fraunces:600,700|inter:400,500,600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@layer base {
+  body, body > div.min-h-screen { @apply !bg-stone-200 text-stone-800; font-family: 'Inter', sans-serif; }
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+@layer components {
+  .title { @apply text-2xl font-bold text-stone-900; font-family: 'Fraunces', serif; }
+  .page { @apply mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8; }
+  .card { @apply rounded-2xl border border-stone-300 bg-white shadow-xl shadow-stone-400/40; }
+  .btn { @apply inline-flex items-center justify-center rounded-xl border-b-4 px-5 py-2.5 text-sm font-semibold shadow-md transition hover:brightness-110 active:translate-y-0.5 active:border-b-2 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2; }
+  .btn-primary { @apply border-amber-900 bg-amber-700 text-white; }
+  .btn-dark { @apply border-black bg-stone-800 text-white; }
+  .btn-light { @apply border-stone-400 bg-stone-100 text-stone-800; }
+  .btn-danger { @apply border-red-900 bg-red-700 text-white; }
+  .btn-success { @apply border-emerald-900 bg-emerald-700 text-white; }
+  .btn-sm { @apply px-3 py-1.5; }
+  .field { @apply rounded-xl border-stone-400 bg-white text-sm shadow-sm focus:border-amber-600 focus:ring-amber-600; }
+  .label { @apply mb-1 block text-sm font-semibold text-stone-700; }
+  .table { @apply min-w-full text-sm; }
+  .table thead { @apply bg-stone-900 text-left text-stone-100; }
+  .table th, .table td { @apply px-4 py-3; }
+  .table tbody { @apply divide-y divide-stone-200; }
+  .table tbody tr:hover { @apply bg-amber-50; }
+  .badge { @apply inline-block rounded-full px-3 py-1 text-xs font-semibold; }
+  .empty { @apply !py-10 text-center text-stone-500; }
 }

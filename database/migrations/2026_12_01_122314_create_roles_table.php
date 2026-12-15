@@ -15,9 +15,9 @@ return new class extends Migration
         });
 
         DB::table('roles')->insert([
-            ['id' => 1, 'role_name' => 'admin'],
-            ['id' => 2, 'role_name' => 'librarian'],
-            ['id' => 3, 'role_name' => 'user'],
+            ['id' => 1, 'role_name' => 'administrators'],
+            ['id' => 2, 'role_name' => 'bibliotekārs'],
+            ['id' => 3, 'role_name' => 'lietotājs'],
         ]);
     }
 

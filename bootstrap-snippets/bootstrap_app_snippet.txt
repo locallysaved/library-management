@@ -1,0 +1,7 @@
+In bootstrap/app.php, inside ->withMiddleware(...), add the alias:
+
+    ->withMiddleware(function (Middleware $middleware) {
+        $middleware->alias([
+            'role' => \App\Http\Middleware\EnsureRole::class,
+        ]);
+    })
