@@ -5,8 +5,9 @@
 
 ### Kā palaist programmu?
 1. noklonē repo
-2. npm i, ja nemaldos
-3. php artisan migrate:fresh
-4. php artisan serve
-5. npm run dev
-6. ja kautko aizmirsu, nav mana vaina
+2. .env noklonē no env.example un sakonfigurē
+3. npm i, ja nemaldos
+4. php artisan migrate:fresh
+5. php artisan serve
+6. npm run dev
+7. ja kautko aizmirsu, nav mana vaina
